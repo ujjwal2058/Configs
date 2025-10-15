@@ -1,0 +1,78 @@
+[admin] > export 
+# oct/15/2025 10:13:54 by RouterOS 6.48.6
+# software id = GG2W-7H5T
+#
+# model = RB760iGS
+# serial number = XDX08X8X0M4
+/interface bridge
+add name=Bonding_Bridge
+add name=LAN-BRIDGE
+/interface vlan
+add interface=ether5 name="ADMIN-VLAN 102" vlan-id=102
+add interface=ether5 name="HOTSPOT-VLAN 120" vlan-id=120
+add interface=ether5 name="IPTV-VLAN 110" vlan-id=110
+add interface=ether5 name="MGMT-VLAN 130" vlan-id=130
+add interface=ether5 name=SWITCH-VLAN vlan-id=1
+/interface wireless security-profiles
+set [ find default=yes ] supplicant-identity=MikroTik
+/ip pool
+add name=dhcp_pool1 ranges=192.168.0.60-192.168.0.80
+add name=ADMIN-POOL ranges=192.168.2.2-192.168.2.30
+add name=IPTV-POOL ranges=192.168.10.2-192.168.10.30
+add name=HOTSPOT-POOL ranges=192.168.20.2-192.168.21.254
+add name=MGMT-POOL ranges=192.168.30.2-192.168.30.30
+add name=SWITCH-POOL ranges=192.168.40.2-192.168.40.14
+add name=dhcp_pool ranges=192.168.1.2-192.168.1.254
+add name=dhcp_pool13 ranges=192.168.0.2-192.168.0.254
+add name=dhcp_pool14 ranges=192.168.0.2-192.168.0.254
+add name=dhcp_pool15 ranges=192.168.0.2-192.168.0.254
+/ip dhcp-server
+add address-pool=IPTV-POOL disabled=no interface="IPTV-VLAN 110" name=IPTV-NETWORK
+add address-pool=ADMIN-POOL disabled=no interface="ADMIN-VLAN 102" name=ADMIN-NETWORK
+add address-pool=HOTSPOT-POOL disabled=no interface="HOTSPOT-VLAN 120" name=HOTSPOT-NETWORK
+add address-pool=MGMT-POOL disabled=no interface="MGMT-VLAN 130" name=MGMT-NETWORK
+add address-pool=SWITCH-POOL disabled=no interface=SWITCH-VLAN name=SWITCH-NETWORK
+add address-pool=dhcp_pool disabled=no interface=ether4 name=dhcp1
+/interface bridge port
+add bridge=Bonding_Bridge interface=ether2
+add bridge=Bonding_Bridge interface=ether3
+/ip address
+add address=110.50.50.50/25 interface=ether1 network=110.50.50.51
+add address=192.168.10.1/26 interface="IPTV-VLAN 110" network=192.168.10.0
+add address=192.168.2.1/27 interface="ADMIN-VLAN 102" network=192.168.2.0
+add address=192.168.1.1/24 interface=ether4 network=192.168.1.0
+add address=192.168.0.1/24 disabled=yes interface=ether3 network=192.168.0.0
+add address=192.168.20.1/23 interface="HOTSPOT-VLAN 120" network=192.168.20.0
+add address=192.168.30.1/27 interface="MGMT-VLAN 130" network=192.168.30.0
+add address=192.168.40.1/28 interface=SWITCH-VLAN network=192.168.40.0
+add address=192.168.0.1/24 interface=Bonding_Bridge network=192.168.0.0
+/ip dhcp-server lease
+add address=192.168.40.14 mac-address=EC:B9:70:D9:35:63 server=SWITCH-NETWORK
+add address=192.168.40.13 mac-address=70:42:D3:2C:CB:1F server=SWITCH-NETWORK
+add address=192.168.40.10 mac-address=70:42:D3:8E:8D:52 server=SWITCH-NETWORK
+/ip dhcp-server network
+add address=192.168.0.0/24 gateway=192.168.0.1
+add address=192.168.1.0/24 gateway=192.168.1.1
+add address=192.168.2.0/24 dns-server=192.168.2.1,8.8.8.8 domain=admin.local gateway=192.168.2.1
+add address=192.168.10.0/27 dns-server=192.168.10.1,8.8.8.8 domain=iptv.local gateway=192.168.10.1
+add address=192.168.20.0/23 dns-server=192.168.20.1,8.8.8.8 domain=hotspot.local gateway=192.168.20.1
+add address=192.168.30.0/27 dns-server=192.168.30.1,8.8.8.8 domain=mgmt.local gateway=192.168.30.1
+add address=192.168.40.0/28 domain=switch.local gateway=192.168.40.1
+/ip dns
+set servers=1.1.1.1,8.8.8.8
+/ip firewall nat
+add action=masquerade chain=srcnat
+/ip route
+add distance=1 gateway=110.50.50.x
+/ip service
+set telnet disabled=yes
+set ftp disabled=yes
+set www disabled=yes
+set ssh disabled=yes port=22222
+set api disabled=yes
+set winbox port=1991
+set api-ssl disabled=yes
+/system clock
+set time-zone-name=Asia/Kathmandu
+/system identity
+set name=admin

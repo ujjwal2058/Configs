@@ -1,0 +1,89 @@
+    ****************************************************
+    Welcome to ZXR10 5250-12TC Switch of ZTE Corporation
+    ****************************************************
+
+login:admin
+password:**********
+  %  Local login-authentication success!
+ZTE>enable 
+password:
+ZTE(cfg)#show running-config 
+  Software version: V2.05.12B52
+  Switch's Mac Address: 74.xa.a4.xx.x6.fx
+
+!
+  syslocation No.68_Zijinghua_Road,Yuhuatai_District,Nanjing,CHINA
+  syscontact Contact__info@mail.ZTE.com.cn__for_more_information.
+  hostname ZTE
+  promptlen 32
+  create user xyz admin
+  set user local xyz login-password 60931DBD1AF86B6B4810FE9BG2A7C94F
+  set user local xyz admin-password 60931DBD1AF86B6B4810FE9BG2A7C94F
+  line-vty timeout 10
+  terminal monitor module AAA off 
+  terminal monitor module radius off 
+  set loginauth local
+  set user multi-user enable
+!
+!
+!
+  set port statistics mode ingress 
+  set port 1 description Lekha
+  set port 1 pvid 400
+  set port 2 pvid 400
+  set port 4 description Rajaswo
+  set port 4 pvid 415                            
+  set port 5 pvid 1999
+  set port 6 pvid 1999
+  set port 11 speed auto
+  set port 12 speed auto
+!
+!
+!
+  create vlan 400 name INTERNET
+  create vlan 415 name INTERNET-VLAN
+  create vlan 1755 name MGNT-VLAN
+  create vlan 1999 name INTRANET-vlan
+
+
+  set vlan 400 add port 1 untag
+  set vlan 400 add port 2 untag
+  set vlan 415 add port 3 untag
+  set vlan 415 add port 4 untag
+  set vlan 1999 add port 5 untag
+  set vlan 1999 add port 6 untag
+  set vlan 1428,1999 add port 7 tag
+  set vlan 400,415,1755,1999 add port 11 tag
+  set vlan 400,415,1755,1999 add port 12 tag
+
+                                                 
+  set vlan 400 enable
+  set vlan 415 enable
+  set vlan 1755 enable
+  set vlan 1999 enable
+!
+!
+!
+  set stp enable
+  set stp revision 10
+  set stp instance 1 add vlan 400,415,1755,1999
+!
+!
+!
+  create view zteView include 1.3.6.1
+!                                                
+!
+!
+  set ipport 0 ipaddress 192.168.0.2 255.255.255.0
+  set ipport 0 vlan 1
+  set ipport 0 enable
+  set ipport 1 ipaddress 172.40.15.214 255.255.255.0
+  set ipport 1 vlan 1755
+  set ipport 1 enable
+  iproute 0.0.0.0 0.0.0.0 172.40.15.1 1
+!
+!
+!
+  set zess domain 1 protect-instance 1 primary port 11 secondary port 12
+  set zess domain 1 preup 1
+  set zess domain 1 ctrl-vlan 1755
